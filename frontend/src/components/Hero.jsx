@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { Sparkles, ArrowRight, Plane, BedDouble, MapPin, CloudSun } from 'lucide-react'
+import { Sparkles, ArrowRight, Plane, BedDouble, MapPin, CloudSun, MessageSquare, Plus } from 'lucide-react'
 import HeroScene from './HeroScene'
 
 const GREETING_NAME = import.meta.env.VITE_GREETING_NAME || 'Traveler'
@@ -12,7 +12,7 @@ const quickActions = [
     { icon: CloudSun, title: 'Check Weather', subtitle: 'Plan with confidence', starter: 'What is the weather in ', hint: 'Type a city, e.g. What is the weather in Ooty' },
 ]
 
-export default function Hero({ onSend, disabled }) {
+export default function Hero({ onSend, disabled, hasChat, onResumeChat, onNewChat }) {
     const [message, setMessage] = useState('')
     const [starter, setStarter] = useState(null)
     const inputRef = useRef(null)
@@ -54,6 +54,23 @@ export default function Hero({ onSend, disabled }) {
                     </div>
                     <span className="text-white font-semibold text-lg tracking-tight">VoyageIQ</span>
                 </div>
+                {hasChat && (
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={onNewChat}
+                            disabled={disabled}
+                            className="hidden sm:flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] backdrop-blur-md px-4 py-2 text-sm text-white transition disabled:opacity-50"
+                        >
+                            <Plus size={16} /> New chat
+                        </button>
+                        <button
+                            onClick={onResumeChat}
+                            className="flex items-center gap-2 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 hover:from-violet-400 hover:to-indigo-500 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-violet-900/50 transition"
+                        >
+                            <MessageSquare size={16} /> Back to chat
+                        </button>
+                    </div>
+                )}
             </header>
 
             <div className="relative z-10 px-6 md:px-12 pt-6 md:pt-14 pb-16 max-w-3xl">
