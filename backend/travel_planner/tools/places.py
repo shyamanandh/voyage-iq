@@ -1,4 +1,4 @@
-# geo_search_tool.py
+"""Place search tools (attractions, restaurants, hotels, activities) via the Geoapify API."""
 import os
 import requests
 from typing import List

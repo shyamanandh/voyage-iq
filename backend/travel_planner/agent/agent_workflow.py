@@ -3,11 +3,7 @@ from travel_planner.prompts.prompt_templates import SYSTEM_PROMPT
 from langgraph.graph import StateGraph, MessagesState, END, START
 from langgraph.prebuilt import ToolNode, tools_condition
 from langchain_core.messages import SystemMessage
-from travel_planner.tools.weather import get_weather
-from travel_planner.tools.iternaryplaces import search_attractions, search_restaurants, search_hotels, search_activities
-from travel_planner.tools.calculator import calculator
-from travel_planner.tools.formatting import format_response
-from travel_planner.tools.budget_validator import validate_budget
+from travel_planner.tools import TOOLS
 from langgraph.checkpoint.sqlite import SqliteSaver
 import sqlite3
 import os
@@ -17,20 +13,8 @@ class GraphBuilder():
         self.model_loader = ModelLoader(provider=model_provider)
         self.llm = self.model_loader.load_llm()
         
-        # WHY: All available tools for the agent
-        # Calculator: for budget calculations and cost summation
-        # Formatter: for creating beautiful, emoji-rich responses
-        # Budget Validator: CRITICAL for enforcing budget constraints
-        self.tools = [
-            get_weather,
-            search_attractions,
-            search_restaurants,
-            search_hotels,
-            search_activities,
-            calculator,           # Budget calculations
-            format_response,      # Beautiful output formatting
-            validate_budget       # Budget enforcement - MUST use when user gives budget!
-        ]
+        # All tools the agent can call (defined in travel_planner/tools/__init__.py)
+        self.tools = TOOLS
         
         # WHY: LangGraph's ToolNode automatically executes tools in parallel when possible
         # This is a built-in performance optimization - no additional code needed

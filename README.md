@@ -1,171 +1,134 @@
-# AI Travel Planner 🌍✈️
+# VoyageIQ 🌍✈️
 
-An intelligent AI-powered travel planning assistant built with React, FastAPI, and LangGraph.
+**An AI travel-planning assistant.** Ask for a trip plan, hotels, places to visit or the weather.
+An AI agent calls live weather and places APIs and answers in a chat interface.
+Costs are shown in Indian Rupees (₹), with USD for trips abroad.
+
+**Live demo:** https://voyage-iq-5xpz.onrender.com
+*(free hosting: the first load after a quiet period can take ~1 minute while the server wakes up)*
+
+---
 
 ## Features
 
-- 🤖 **AI-Powered Planning**: Uses LLM agents to create personalized travel itineraries
-- 🌦️ **Real-time Weather**: Check current weather conditions for destinations
-- 🏨 **Smart Recommendations**: Find hotels, restaurants, and attractions
-- 💬 **Conversational Interface**: Natural language interaction with streaming responses
-- 🧠 **Transparent Reasoning**: See the AI's thinking process in real-time
-- 💾 **Session Memory**: Maintains conversation context
+- 🤖 **AI agent** (LangGraph + Google Gemini) that decides which tools to call
+- 🌦️ **Live weather** via OpenWeatherMap
+- 🏨 **Hotels, restaurants, attractions, activities** via Geoapify
+- 💰 **Budget checks**: totals are calculated and kept within your budget
+- 🧠 **Conversation memory**: follow-up questions keep the context
+- ⚡ **Streaming steps**: see which tool the agent is using while it works
+- 🎨 **Modern UI**: React + Tailwind, world-map home page, Home / New chat navigation
 
-## Tech Stack
+## Tech stack
 
-### Frontend
-- **React** with Vite
-- **Tailwind CSS** for styling
-- **Lucide React** for icons
-- **React Markdown** for formatted responses
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS, lucide-react, react-markdown |
+| Backend | FastAPI, LangGraph, LangChain, Google Gemini (`gemini-2.5-flash`) |
+| Data / APIs | OpenWeatherMap, Geoapify, SQLite (conversation memory) |
+| Deployment | Docker (single image), Render |
 
-### Backend
-- **FastAPI** for REST API
-- **LangGraph** for AI agent workflow
-- **Google Gemini** for LLM inference
-- **SQLite** for conversation memory
-- **Docker** for deployment
+## Project structure
 
-## Local Development
+```
+voyage-iq/
+├── backend/
+│   ├── api.py                      # FastAPI app: /api/chat, /api/chat/stream, /api/health + serves the UI
+│   ├── requirements.txt
+│   ├── .env.example                # copy to .env and add your API keys
+│   └── travel_planner/
+│       ├── agent/agent_workflow.py # LangGraph agent (LLM ⇄ tools loop, memory)
+│       ├── tools/                  # weather, places, calculator, budget validator, formatter
+│       ├── prompts/                # system prompt (behaviour, currency, budget rules)
+│       ├── core/validators.py      # input / output validation
+│       ├── config/config.yaml      # model settings
+│       └── utils/                  # model loader, config loader, logger, retry decorator
+├── frontend/
+│   ├── public/world-map.jpg        # home page background
+│   └── src/
+│       ├── App.jsx                 # page switching (home ⇄ chat) and streaming API calls
+│       └── components/             # Hero, HeroScene, ChatMessage, ChatInput, ThinkingSteps
+├── Dockerfile                      # builds the frontend, then runs the API serving it
+├── render.yaml                     # Render deployment blueprint
+└── README.md
+```
 
-### Prerequisites
-- Node.js 18+ and npm
-- Python 3.9+
-- Google Gemini API key (get from [Google AI Studio](https://makersuite.google.com/app/apikey))
-- Geoapify API key (get from [Geoapify](https://www.geoapify.com/))
-- OpenWeatherMap API key (get from [OpenWeatherMap](https://openweathermap.org/api))
+## How it works
 
-### Backend Setup
+```
+Browser (React) ──POST /api/chat/stream──▶ FastAPI ──▶ LangGraph agent ──▶ Gemini
+                                                            │
+                                                            ├─▶ get_weather        (OpenWeatherMap)
+                                                            ├─▶ search_* places     (Geoapify)
+                                                            └─▶ calculator / validate_budget
+```
 
-1. Navigate to backend directory:
-   ```bash
-   cd backend
-   ```
+In production, one Docker container serves both the API and the built React app from the same URL.
 
-2. Create virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\\Scripts\\activate
-   ```
+## Run locally
 
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+**Prerequisites:** Python 3.10+, Node.js 18+, and API keys for
+[Google Gemini](https://aistudio.google.com/app/apikey),
+[Geoapify](https://www.geoapify.com/) and
+[OpenWeatherMap](https://openweathermap.org/api).
 
-4. Create `.env` file:
-   ```bash
-   cp .env.example .env
-   ```
-   Then edit `.env` and add your API keys.
+### 1. Backend (terminal 1)
 
-5. Run the server:
-   ```bash
-   uvicorn api:app --reload
-   ```
-   Backend will run on `http://localhost:8000`
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate          # Windows  (macOS/Linux: source venv/bin/activate)
+pip install -r requirements.txt
+cp .env.example .env           # then put your API keys in .env
+uvicorn api:app --reload --port 8000
+```
 
-### Frontend Setup
+### 2. Frontend (terminal 2)
 
-1. Navigate to frontend directory:
-   ```bash
-   cd frontend
-   ```
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+Open **http://localhost:3000**. The dev server forwards `/api` calls to the backend on port 8000.
 
-3. Run development server:
-   ```bash
-   npm run dev
-   ```
-   Frontend will run on `http://localhost:3000`
+### Or run everything with Docker
 
-4. Open browser and visit `http://localhost:3000`
-
-## Deployment (Render)
-
-The app deploys as **one Docker web service**: the root `Dockerfile` builds the React
-frontend and FastAPI serves it alongside the API, so there is a single URL and no CORS setup.
-
-1. Push this project to a GitHub (or GitLab) repository.
-2. In Render: **New → Blueprint**, pick the repository. Render reads `render.yaml`.
-3. When prompted, enter `GEMINI_API_KEY`, `GEOAPIFY_API_KEY` and `OPEN_WEATHER_API_KEY`.
-4. Deploy. The app is served at `https://<service-name>.onrender.com`, health check at `/api/health`.
-
-Manual alternative: **New → Web Service**, runtime *Docker*, root directory left empty
-(repository root), then add the same three environment variables.
-
-Notes for the free plan: the service sleeps after ~15 minutes idle (first request takes
-~1 minute to wake up), and the disk is ephemeral, so conversation history in SQLite resets on
-each deploy/restart.
-
-Test the production image locally:
 ```bash
 docker build -t voyage-iq .
 docker run --env-file backend/.env -p 8000:8000 voyage-iq
-# open http://localhost:8000
 ```
 
-## Project Structure
+Open **http://localhost:8000**.
 
-```
-ai_trip_planner/
-├── backend/
-│   ├── travel_planner/          # Main Python package
-│   │   ├── agent/               # LangGraph agent workflow
-│   │   ├── tools/               # Agent tools (weather, search, etc.)
-│   │   ├── core/                # Core utilities and validators
-│   │   └── utils/               # Logging and session management
-│   ├── main.py                  # FastAPI application
-│   ├── api.py                   # API endpoints
-│   ├── requirements.txt         # Python dependencies
-│   └── .env.example             # Environment variables template
-├── frontend/
-│   ├── src/
-│   │   ├── components/          # React components
-│   │   ├── App.jsx              # Main application
-│   │   └── index.css            # Tailwind styles
-│   ├── vite.config.js           # Vite configuration
-│   ├── package.json             # Node dependencies
-│   └── .env.example             # Frontend env template
-├── Dockerfile                   # Production image (frontend + backend)
-└── render.yaml                  # Render Blueprint
-```
+## Environment variables
 
-## Environment Variables
+| Variable | Required | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | ✅ | Google Gemini LLM |
+| `GEOAPIFY_API_KEY` | ✅ | Hotels, restaurants, attractions, activities |
+| `OPEN_WEATHER_API_KEY` | ✅ | Live weather |
+| `ALLOWED_ORIGINS` | – | CORS origins, only needed when the frontend runs on a different URL (local dev) |
+| `VITE_GREETING_NAME` | – | Name in the home page greeting (default: "Traveler") |
 
-### Backend
-- `GEMINI_API_KEY`: Required - Your Google Gemini API key
-- `GEOAPIFY_API_KEY`: Required - Your Geoapify API key for location services
-- `OPEN_WEATHER_API_KEY`: Required - Your OpenWeatherMap API key for weather data
-- `OPENAI_API_KEY`: Optional - Only if using OpenAI models
-- `ALLOWED_ORIGINS`: CORS origins (comma-separated URLs; only needed for local dev with the Vite server)
+## Deploy to Render
 
-### Frontend
-- `VITE_API_URL`: Backend API URL (empty for local dev with proxy)
+1. Push this repository to GitHub.
+2. On Render, create a **Web Service** from the repo (or **New → Blueprint**, which uses `render.yaml`):
+   - Runtime: **Docker**, Root directory: *(empty)*
+   - **Region: Oregon (US)**, because the Gemini API rejects requests from some server regions
+   - Health check path: `/api/health`
+3. Add `GEMINI_API_KEY`, `GEOAPIFY_API_KEY`, `OPEN_WEATHER_API_KEY` as environment variables.
+4. Deploy. Every `git push` to `main` redeploys automatically (~3–5 min).
 
-## API Endpoints
+> On the free plan the service sleeps when idle and its disk resets on each deploy,
+> so saved conversation memory is cleared after a redeploy.
 
-- `GET /api/health` - Health check endpoint
-- `POST /api/chat` - Standard chat endpoint (returns complete response)
-- `POST /api/chat/stream` - Streaming chat endpoint (SSE with thinking steps)
+## API
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test locally
-5. Submit a pull request
-
-## License
-
-MIT License - see LICENSE file for details
-
-## Support
-
-For issues and questions:
-- Open an issue on GitHub
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/chat` | `{ "message", "session_id" }` → complete reply |
+| `POST` | `/api/chat/stream` | Same input, Server-Sent Events with tool steps and the final reply |

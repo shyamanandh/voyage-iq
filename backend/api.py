@@ -44,19 +44,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize agent
-graph_builder = None
+# Agent graph is built once on startup
 graph = None
-session_manager = None
 
 @app.on_event("startup")
 async def startup_event():
     """Initialize the AI agent on server startup"""
-    global graph_builder, graph
-    
+    global graph
+
     logger.info("Initializing AI Travel Planner Agent")
-    graph_builder = GraphBuilder(model_provider="gemini")
-    graph = graph_builder()
+    graph = GraphBuilder(model_provider="gemini")()
     logger.info("Agent initialized successfully")
 
 # Request/Response models
