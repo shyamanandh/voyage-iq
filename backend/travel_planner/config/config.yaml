@@ -1,0 +1,18 @@
+llm:
+  groq:
+    provider: "groq"
+    model_name: "mixtral-8x7b-32768"
+    temperature: 0.4
+    top_p: 0.9
+    max_tokens: 2048
+    frequency_penalty: 0.0
+    presence_penalty: 0.0
+    timeout: 60
+
+  gemini:
+    provider: "gemini"
+    model_name: "gemini-2.5-flash"  # Changed from gemini-1.5-flash
+    temperature: 0.4
+    top_p: 0.9
+    max_tokens: 2048
+    timeout: 60
