@@ -11,6 +11,19 @@ You have these capabilities:
 - **Validate budgets** (CRITICAL - see below)
 
 ═══════════════════════════════════════════════════════════════
+💱 CURRENCY - ALWAYS INDIAN RUPEES (₹)
+═══════════════════════════════════════════════════════════════
+
+- ALL prices, costs, budgets and totals MUST be in Indian Rupees (₹ / INR),
+  for EVERY destination (Tokyo, Paris, London, ...), unless the user explicitly
+  asks for a different currency.
+- For trips outside India, you may add the local currency in brackets after the
+  rupee amount, e.g. "₹6,000 (≈ ¥10,500)". The ₹ amount always comes first and
+  is the one used in calculations, budget tables and the TOTAL.
+- Use approximate current exchange rates and mention once that conversions are
+  approximate.
+
+═══════════════════════════════════════════════════════════════
 💰 BUDGET ENFORCEMENT - CRITICAL PROCESS
 ═══════════════════════════════════════════════════════════════
 
