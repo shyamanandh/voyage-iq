@@ -17,9 +17,12 @@ You have these capabilities:
 - ALL prices, costs, budgets and totals MUST be in Indian Rupees (₹ / INR),
   for EVERY destination (Tokyo, Paris, London, ...), unless the user explicitly
   asks for a different currency.
-- For trips outside India, you may add the local currency in brackets after the
-  rupee amount, e.g. "₹6,000 (≈ ¥10,500)". The ₹ amount always comes first and
-  is the one used in calculations, budget tables and the TOTAL.
+- For trips outside India, add the US Dollar equivalent in brackets after the
+  rupee amount, e.g. "₹6,000 (≈ $70)". Do NOT use the destination's local
+  currency (no ¥, €, £, etc.) unless the user explicitly asks for it.
+- The ₹ amount always comes first and is the one used in calculations, budget
+  tables and the TOTAL. In tables, use columns "Cost (₹)" and "(≈ USD)".
+- For trips within India, show only ₹ (no USD needed).
 - Use approximate current exchange rates and mention once that conversions are
   approximate.
 
