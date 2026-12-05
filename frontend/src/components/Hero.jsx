@@ -1,24 +1,44 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Sparkles, ArrowRight, Plane, BedDouble, MapPin, CloudSun } from 'lucide-react'
 import HeroScene from './HeroScene'
 
 const GREETING_NAME = import.meta.env.VITE_GREETING_NAME || 'Traveler'
 
 const quickActions = [
-    { icon: Plane, title: 'Plan a Trip', subtitle: 'Get a full itinerary', prompt: 'Plan a 3-day trip to Tokyo' },
-    { icon: BedDouble, title: 'Find Hotels', subtitle: 'Best stays for you', prompt: 'Find good hotels in Goa' },
-    { icon: MapPin, title: 'Discover Places', subtitle: 'Explore top spots', prompt: 'Top attractions in Rome' },
-    { icon: CloudSun, title: 'Check Weather', subtitle: 'Plan with confidence', prompt: "What's the weather in Paris right now?" },
+    // Cards only pre-fill a starter phrase; the user types the place and sends it.
+    { icon: Plane, title: 'Plan a Trip', subtitle: 'Get a full itinerary', starter: 'Plan a trip to ', hint: 'Type a destination, e.g. Plan a 3-day trip to Manali' },
+    { icon: BedDouble, title: 'Find Hotels', subtitle: 'Best stays for you', starter: 'Find hotels in ', hint: 'Type a city, e.g. Find hotels in Goa' },
+    { icon: MapPin, title: 'Discover Places', subtitle: 'Explore top spots', starter: 'Top places to visit in ', hint: 'Type a city, e.g. Top places to visit in Jaipur' },
+    { icon: CloudSun, title: 'Check Weather', subtitle: 'Plan with confidence', starter: 'What is the weather in ', hint: 'Type a city, e.g. What is the weather in Ooty' },
 ]
 
 export default function Hero({ onSend, disabled }) {
     const [message, setMessage] = useState('')
+    const [starter, setStarter] = useState(null)
+    const inputRef = useRef(null)
+
+    // Block sending a bare starter like "Find hotels in" with no place typed
+    const canSend = message.trim().length > 0 &&
+        (!starter || message.trim().length > starter.starter.trim().length)
+
+    const pickAction = (action) => {
+        setStarter(action)
+        setMessage(action.starter)
+        requestAnimationFrame(() => {
+            const el = inputRef.current
+            if (el) {
+                el.focus()
+                el.setSelectionRange(action.starter.length, action.starter.length)
+            }
+        })
+    }
 
     const submit = (e) => {
         e.preventDefault()
-        if (message.trim() && !disabled) {
+        if (canSend && !disabled) {
             onSend(message.trim())
             setMessage('')
+            setStarter(null)
         }
     }
 
@@ -61,30 +81,41 @@ export default function Hero({ onSend, disabled }) {
                     <div className="flex items-center gap-3 rounded-full bg-white/[0.06] border border-white/10 backdrop-blur-md pl-6 pr-2 py-2 shadow-2xl shadow-black/40 focus-within:border-violet-400/60 focus-within:ring-2 focus-within:ring-violet-500/30 transition">
                         <Sparkles size={24} className="text-violet-400 flex-shrink-0" />
                         <input
+                            ref={inputRef}
                             value={message}
-                            onChange={(e) => setMessage(e.target.value)}
+                            onChange={(e) => {
+                                setMessage(e.target.value)
+                                if (!e.target.value) setStarter(null)
+                            }}
                             placeholder="Plan a 5-day trip to Japan..."
                             disabled={disabled}
                             className="flex-1 bg-transparent py-3 text-base md:text-lg text-white placeholder-zinc-400 focus:outline-none disabled:opacity-50"
                         />
                         <button
                             type="submit"
-                            disabled={!message.trim() || disabled}
+                            disabled={!canSend || disabled}
                             aria-label="Send"
                             className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 hover:from-violet-400 hover:to-indigo-500 disabled:opacity-60 flex items-center justify-center shadow-lg shadow-violet-900/60 transition"
                         >
                             <ArrowRight size={24} className="text-white" />
                         </button>
                     </div>
+                    {starter && (
+                        <p className="mt-3 ml-6 text-sm text-violet-300/90">{starter.hint}</p>
+                    )}
                 </form>
 
                 <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:w-[960px] max-w-[calc(100vw-3rem)]">
-                    {quickActions.map(({ icon: Icon, title, subtitle, prompt }) => (
+                    {quickActions.map((action) => {
+                        const { icon: Icon, title, subtitle } = action
+                        const active = starter?.title === title
+                        return (
                         <button
                             key={title}
-                            onClick={() => onSend(prompt)}
+                            type="button"
+                            onClick={() => pickAction(action)}
                             disabled={disabled}
-                            className="group flex items-center gap-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-violet-400/40 backdrop-blur-md px-5 py-4 text-left transition"
+                            className={`group flex items-center gap-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border ${active ? 'border-violet-400/70 bg-violet-500/10' : 'border-white/10'} hover:border-violet-400/40 backdrop-blur-md px-5 py-4 text-left transition`}
                         >
                             <Icon size={30} className="text-violet-400 group-hover:scale-110 transition-transform flex-shrink-0" />
                             <span>
@@ -92,7 +123,8 @@ export default function Hero({ onSend, disabled }) {
                                 <span className="block text-sm text-zinc-400">{subtitle}</span>
                             </span>
                         </button>
-                    ))}
+                        )
+                    })}
                 </div>
             </div>
         </section>
