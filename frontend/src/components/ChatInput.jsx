@@ -30,7 +30,7 @@ export default function ChatInput({ onSend, disabled }) {
     }
 
     return (
-        <form onSubmit={handleSubmit} className="border-t border-dark-border bg-dark-card p-4">
+        <form onSubmit={handleSubmit} className="border-t border-white/10 bg-white/[0.03] backdrop-blur-md p-4">
             <div className="max-w-4xl mx-auto flex gap-3 items-end">
                 <textarea
                     ref={textareaRef}
@@ -40,12 +40,12 @@ export default function ChatInput({ onSend, disabled }) {
                     placeholder="Ask about travel plans, weather, hotels, or anything travel-related..."
                     disabled={disabled}
                     rows={1}
-                    className="flex-1 bg-dark-bg border border-dark-border rounded-xl px-4 py-3 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none max-h-32 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 bg-white/[0.06] border border-white/10 rounded-2xl px-4 py-3 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none max-h-32 disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 <button
                     type="submit"
                     disabled={!message.trim() || disabled}
-                    className="flex-shrink-0 bg-indigo-600 hover:bg-indigo-700 disabled:bg-zinc-700 disabled:cursor-not-allowed rounded-xl p-3 transition-colors"
+                    className="flex-shrink-0 bg-gradient-to-br from-violet-500 to-violet-600 hover:from-violet-400 hover:to-violet-500 disabled:bg-zinc-700 disabled:cursor-not-allowed rounded-full p-3 transition-colors shadow-lg shadow-violet-900/50"
                 >
                     <Send size={20} className="text-white" />
                 </button>

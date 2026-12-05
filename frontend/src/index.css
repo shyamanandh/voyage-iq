@@ -5,7 +5,7 @@
 /* Custom styles for markdown rendering */
 @layer base {
   body {
-    @apply bg-dark-bg text-zinc-200;
+    @apply bg-[#0b0a1f] text-zinc-200;
   }
 }
 
@@ -57,7 +57,7 @@
   }
   
   .markdown code {
-    @apply bg-zinc-800 px-1.5 py-0.5 rounded text-sm text-indigo-300 font-mono;
+    @apply bg-zinc-800 px-1.5 py-0.5 rounded text-sm text-violet-300 font-mono;
   }
   
   .markdown pre {
@@ -73,11 +73,11 @@
   }
   
   .markdown th {
-    @apply bg-zinc-800 border border-dark-border px-4 py-2 text-left font-semibold text-white;
+    @apply bg-violet-950/50 border border-white/10 px-4 py-2 text-left font-semibold text-white;
   }
   
   .markdown td {
-    @apply border border-dark-border px-4 py-2;
+    @apply border border-white/10 px-4 py-2;
   }
   
   .markdown tr:nth-child(even) {
@@ -85,11 +85,11 @@
   }
   
   .markdown blockquote {
-    @apply border-l-4 border-indigo-500 pl-4 italic my-4 text-zinc-400;
+    @apply border-l-4 border-violet-500 pl-4 italic my-4 text-zinc-400;
   }
   
   .markdown a {
-    @apply text-indigo-400 hover:text-indigo-300 underline;
+    @apply text-violet-400 hover:text-violet-300 underline;
   }
 }
 
@@ -105,4 +105,12 @@
 
 ::-webkit-scrollbar-thumb {
   @apply bg-zinc-700 rounded-full hover:bg-zinc-600;
+}
+
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
 }

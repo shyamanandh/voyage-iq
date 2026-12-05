@@ -13,14 +13,14 @@ export default function ChatMessage({ role, content }) {
     return (
         <div className={`flex gap-4 mb-6 ${isUser ? 'justify-end' : 'justify-start'}`}>
             {!isUser && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center">
                     <Bot size={18} className="text-white" />
                 </div>
             )}
 
             <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${isUser
-                ? 'bg-indigo-600 text-white'
-                : 'bg-dark-card border border-dark-border'
+                ? 'bg-violet-600 text-white'
+                : 'bg-white/[0.05] border border-white/10 backdrop-blur-md'
                 }`}>
                 {isUser ? (
                     <p className="text-sm">{textContent}</p>
@@ -36,7 +36,7 @@ export default function ChatMessage({ role, content }) {
             </div>
 
             {isUser && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-zinc-700 flex items-center justify-center">
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                     <User size={18} className="text-white" />
                 </div>
             )}

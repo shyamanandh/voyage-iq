@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react'
 import ChatMessage from './components/ChatMessage'
 import ChatInput from './components/ChatInput'
 import ThinkingSteps from './components/ThinkingSteps'
-import { Plane } from 'lucide-react'
+import Hero from './components/Hero'
+import { Plane, Plus } from 'lucide-react'
 
 // API URL configuration - use environment variable or fallback to proxy
 const API_URL = import.meta.env.VITE_API_URL || ''
@@ -15,7 +16,7 @@ const newSessionId = () =>
         : `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 function App() {
-    const [sessionId] = useState(newSessionId)
+    const [sessionId, setSessionId] = useState(newSessionId)
     const [messages, setMessages] = useState([])
     const [isLoading, setIsLoading] = useState(false)
     const [thinkingSteps, setThinkingSteps] = useState([])
@@ -91,51 +92,42 @@ function App() {
         }
     }
 
+    const startNewChat = () => {
+        if (isLoading) return
+        setMessages([])
+        setThinkingSteps([])
+        setSessionId(newSessionId())
+    }
+
+    if (messages.length === 0) {
+        return <Hero onSend={handleSendMessage} disabled={isLoading} />
+    }
+
     return (
-        <div className="h-screen flex flex-col bg-dark-bg">
-            <header className="border-b border-dark-border bg-dark-card px-6 py-4 flex-shrink-0">
-                <div className="max-w-4xl mx-auto flex items-center gap-3">
-                    <div className="bg-indigo-600 p-2 rounded-lg">
-                        <Plane size={24} className="text-white" />
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-semibold text-white">VoyageIQ</h1>
-                        <p className="text-sm text-zinc-400">Intelligent Travel Planning</p>
-                    </div>
+        <div className="h-screen flex flex-col bg-[#0b0a1f] bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.18),transparent_55%)]">
+            <header className="border-b border-white/10 bg-white/[0.03] backdrop-blur-md px-6 py-4 flex-shrink-0">
+                <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+                    <button onClick={startNewChat} className="flex items-center gap-3 text-left" title="Back to home">
+                        <div className="bg-violet-600 p-2 rounded-xl shadow-lg shadow-violet-900/50">
+                            <Plane size={22} className="text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-lg font-semibold text-white leading-tight">VoyageIQ</h1>
+                            <p className="text-xs text-zinc-400">Your AI travel companion</p>
+                        </div>
+                    </button>
+                    <button
+                        onClick={startNewChat}
+                        disabled={isLoading}
+                        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] hover:bg-white/[0.1] hover:border-violet-400/40 px-4 py-2 text-sm text-white transition disabled:opacity-50"
+                    >
+                        <Plus size={16} /> New chat
+                    </button>
                 </div>
             </header>
 
             <div className="flex-1 overflow-y-auto px-6 py-6">
                 <div className="max-w-4xl mx-auto">
-                    {messages.length === 0 && (
-                        <div className="text-center mt-20">
-                            <div className="bg-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                                <Plane size={32} className="text-white" />
-                            </div>
-                            <h2 className="text-2xl font-semibold text-white mb-2">Welcome to VoyageIQ</h2>
-                            <p className="text-zinc-400 mb-8">Your AI-powered travel planning assistant</p>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto">
-                                <button onClick={() => handleSendMessage("What's the weather in Paris?")} className="bg-dark-card border border-dark-border hover:border-indigo-500 rounded-xl p-4 text-left transition-colors">
-                                    <p className="text-sm text-white font-medium mb-1">Check Weather</p>
-                                    <p className="text-xs text-zinc-400">Paris weather</p>
-                                </button>
-                                <button onClick={() => handleSendMessage("Plan a 3-day trip to Tokyo")} className="bg-dark-card border border-dark-border hover:border-indigo-500 rounded-xl p-4 text-left transition-colors">
-                                    <p className="text-sm text-white font-medium mb-1">Plan a Trip</p>
-                                    <p className="text-xs text-zinc-400">3-day Tokyo trip</p>
-                                </button>
-                                <button onClick={() => handleSendMessage("Hotels in London")} className="bg-dark-card border border-dark-border hover:border-indigo-500 rounded-xl p-4 text-left transition-colors">
-                                    <p className="text-sm text-white font-medium mb-1">Find Hotels</p>
-                                    <p className="text-xs text-zinc-400">London hotels</p>
-                                </button>
-                                <button onClick={() => handleSendMessage("Top attractions in Rome")} className="bg-dark-card border border-dark-border hover:border-indigo-500 rounded-xl p-4 text-left transition-colors">
-                                    <p className="text-sm text-white font-medium mb-1">Discover Places</p>
-                                    <p className="text-xs text-zinc-400">Rome attractions</p>
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
                     {messages.map((message, index) => (
                         <ChatMessage key={index} role={message.role} content={message.content} />
                     ))}
